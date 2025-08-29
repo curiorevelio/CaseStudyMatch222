@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -118,21 +118,51 @@ export default function Dashboard() {
     }));
   };
 
-  // Mock user data - in a real app, this would come from an API
-  const mockUser = {
-    id: "1",
-    fullName: "John Doe",
-    roles: "Software Engineer, Product Manager",
-    coreIndustry: "Technology",
-    yearsOfExperience: 5,
-    currentGpaAtIsb: "3.8",
-    feedbackScore: "4.2",
-  };
+  // User data state
+  const [currentUser, setCurrentUser] = useState(null);
+  const [isLoadingUser, setIsLoadingUser] = useState(true);
 
-  const handleSaveProfile = async (updatedUser: Partial<typeof mockUser>) => {
-    console.log("Saving user profile:", updatedUser);
-    // In a real app, make API call here
-    // await updateUser(mockUser.id, updatedUser);
+  // Fetch user data on component mount
+  useEffect(() => {
+    const fetchUserData = async () => {
+      try {
+        const response = await fetch("/api/users/user-1");
+        if (response.ok) {
+          const userData = await response.json();
+          setCurrentUser(userData);
+        }
+      } catch (error) {
+        console.error("Failed to fetch user data:", error);
+      } finally {
+        setIsLoadingUser(false);
+      }
+    };
+
+    fetchUserData();
+  }, []);
+
+  const handleSaveProfile = async (updatedUser: Partial<typeof currentUser>) => {
+    if (!currentUser) return;
+    
+    try {
+      const response = await fetch(`/api/users/${currentUser.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(updatedUser),
+      });
+
+      if (response.ok) {
+        const savedUser = await response.json();
+        setCurrentUser(savedUser);
+        console.log("User profile saved successfully");
+      } else {
+        console.error("Failed to save user profile");
+      }
+    } catch (error) {
+      console.error("Error saving user profile:", error);
+    }
   };
 
   const sections = [
@@ -278,7 +308,31 @@ export default function Dashboard() {
 
         {/* User Profile Card */}
         <div className="mb-8">
-          <UserProfileCard user={mockUser} onSave={handleSaveProfile} />
+          {isLoadingUser ? (
+            <Card className="hover-lift">
+              <CardContent className="p-6">
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                    <User className="h-8 w-8 text-muted-foreground" />
+                  </div>
+                  <p className="text-muted-foreground">Loading profile...</p>
+                </div>
+              </CardContent>
+            </Card>
+          ) : currentUser ? (
+            <UserProfileCard user={currentUser} onSave={handleSaveProfile} />
+          ) : (
+            <Card className="hover-lift">
+              <CardContent className="p-6">
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                    <User className="h-8 w-8 text-muted-foreground" />
+                  </div>
+                  <p className="text-muted-foreground">Failed to load profile</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         {/* Collapsible Sections */}
