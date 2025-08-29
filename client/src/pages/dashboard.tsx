@@ -121,22 +121,22 @@ export default function Dashboard() {
   const sections = [
     {
       id: "section1",
-      title: "Find Study Partners",
-      description: "Discover and connect with compatible study partners",
+      title: "Your Profile",
+      description: "View & Edit preferences",
       icon: <Search className="h-6 w-6 text-primary-foreground" />,
       iconBg: "bg-primary",
     },
     {
       id: "section2",
-      title: "Schedule Sessions",
-      description: "Organize and manage your case study practice sessions",
+      title: "Matched Partners & Sessions",
+      description: "See your matched partners and session schedule & histry",
       icon: <Calendar className="h-6 w-6 text-secondary-foreground" />,
       iconBg: "bg-secondary",
     },
     {
       id: "section3",
-      title: "Track Progress",
-      description: "Monitor your case interview preparation and improvement",
+      title: "Your Progress",
+      description: "Monitor your case prep progress",
       icon: <BarChart3 className="h-6 w-6 text-primary-foreground" />,
       iconBg: "bg-primary",
     },
