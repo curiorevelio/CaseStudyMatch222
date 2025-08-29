@@ -64,11 +64,9 @@ function CollapsibleSection({
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            {id !== "userProfile" && (
-              <Badge variant="secondary" className="hidden sm:inline-flex">
-                Coming Soon
-              </Badge>
-            )}
+            <Badge variant="secondary" className="hidden sm:inline-flex">
+              Coming Soon
+            </Badge>
             <ChevronDown
               className={cn(
                 "h-5 w-5 text-muted-foreground transition-transform duration-300",
@@ -83,43 +81,59 @@ function CollapsibleSection({
         id={`${id}-content`}
         className={cn(
           "overflow-hidden transition-all duration-300 ease-out",
-          isExpanded ? "max-h-[800px]" : "max-h-0",
+          isExpanded ? "max-h-96" : "max-h-0",
         )}
       >
         <div className="px-6 pb-6 border-t border-border pt-6">
-          {id === "userProfile" ? (
-            <UserProfileSection />
-          ) : (
-            <div className="text-center py-12">
-              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                <Settings className="h-8 w-8 text-muted-foreground" />
-              </div>
-              <h4 className="text-lg font-medium text-foreground mb-2">
-                Section Content Coming Soon
-              </h4>
-              <p className="text-muted-foreground">
-                This section will contain functionality to help you{" "}
-                {title.toLowerCase()}.
-              </p>
+          <div className="text-center py-12">
+            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+              <Settings className="h-8 w-8 text-muted-foreground" />
             </div>
-          )}
+            <h4 className="text-lg font-medium text-foreground mb-2">
+              Section Content Coming Soon
+            </h4>
+            <p className="text-muted-foreground">
+              This section will contain functionality to help you{" "}
+              {title.toLowerCase()}.
+            </p>
+          </div>
         </div>
       </div>
     </Card>
   );
 }
 
-function UserProfileSection() {
+export default function Dashboard() {
+  const [expandedSections, setExpandedSections] = useState<
+    Record<string, boolean>
+  >({
+    section2: false,
+    section3: false,
+  });
+
+  const toggleSection = (sectionId: string) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [sectionId]: !prev[sectionId],
+    }));
+  };
+
+  // User data state
   const [currentUser, setCurrentUser] = useState(null);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
 
+  // Fetch user data on component mount
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        const response = await fetch("/api/users/user-1");
-        if (response.ok) {
-          const userData = await response.json();
-          setCurrentUser(userData);
+        // First fetch all users to get available user IDs
+        const usersResponse = await fetch("/api/users");
+        if (usersResponse.ok) {
+          const allUsers = await usersResponse.json();
+          if (allUsers.length > 0) {
+            // Get the first user for now
+            setCurrentUser(allUsers[0]);
+          }
         }
       } catch (error) {
         console.error("Failed to fetch user data:", error);
@@ -155,57 +169,7 @@ function UserProfileSection() {
     }
   };
 
-  if (isLoadingUser) {
-    return (
-      <div className="text-center py-12">
-        <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
-          <User className="h-8 w-8 text-muted-foreground" />
-        </div>
-        <p className="text-muted-foreground">Loading profile...</p>
-      </div>
-    );
-  }
-
-  if (!currentUser) {
-    return (
-      <div className="text-center py-12">
-        <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-          <User className="h-8 w-8 text-muted-foreground" />
-        </div>
-        <p className="text-muted-foreground">Failed to load profile</p>
-      </div>
-    );
-  }
-
-  return <UserProfileCard user={currentUser} onSave={handleSaveProfile} />;
-}
-
-export default function Dashboard() {
-  const [expandedSections, setExpandedSections] = useState<
-    Record<string, boolean>
-  >({
-    userProfile: false,
-    section2: false,
-    section3: false,
-  });
-
-  const toggleSection = (sectionId: string) => {
-    setExpandedSections((prev) => ({
-      ...prev,
-      [sectionId]: !prev[sectionId],
-    }));
-  };
-
-  
-
   const sections = [
-    {
-      id: "userProfile",
-      title: "User Profile",
-      description: "Manage your profile information",
-      icon: <User className="h-6 w-6 text-primary-foreground" />,
-      iconBg: "bg-primary",
-    },
     {
       id: "section2",
       title: "Matched Partners & Sessions",
@@ -344,6 +308,35 @@ export default function Dashboard() {
               </CardContent>
             </Card>
           </div>
+        </div>
+
+        {/* User Profile Card */}
+        <div className="mb-8">
+          {isLoadingUser ? (
+            <Card className="hover-lift">
+              <CardContent className="p-6">
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                    <User className="h-8 w-8 text-muted-foreground" />
+                  </div>
+                  <p className="text-muted-foreground">Loading profile...</p>
+                </div>
+              </CardContent>
+            </Card>
+          ) : currentUser ? (
+            <UserProfileCard user={currentUser} onSave={handleSaveProfile} />
+          ) : (
+            <Card className="hover-lift">
+              <CardContent className="p-6">
+                <div className="text-center py-12">
+                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                    <User className="h-8 w-8 text-muted-foreground" />
+                  </div>
+                  <p className="text-muted-foreground">Failed to load profile</p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         {/* Collapsible Sections */}
