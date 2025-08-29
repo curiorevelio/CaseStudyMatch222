@@ -15,6 +15,7 @@ import {
   Settings,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import UserProfileCard from "@/components/UserProfileCard";
 
 interface CollapsibleSectionProps {
   id: string;
@@ -106,7 +107,6 @@ export default function Dashboard() {
   const [expandedSections, setExpandedSections] = useState<
     Record<string, boolean>
   >({
-    section1: false,
     section2: false,
     section3: false,
   });
@@ -118,14 +118,24 @@ export default function Dashboard() {
     }));
   };
 
+  // Mock user data - in a real app, this would come from an API
+  const mockUser = {
+    id: "1",
+    fullName: "John Doe",
+    roles: "Software Engineer, Product Manager",
+    coreIndustry: "Technology",
+    yearsOfExperience: 5,
+    currentGpaAtIsb: "3.8",
+    feedbackScore: "4.2",
+  };
+
+  const handleSaveProfile = async (updatedUser: Partial<typeof mockUser>) => {
+    console.log("Saving user profile:", updatedUser);
+    // In a real app, make API call here
+    // await updateUser(mockUser.id, updatedUser);
+  };
+
   const sections = [
-    {
-      id: "section1",
-      title: "Your Profile",
-      description: "View & Edit preferences",
-      icon: <Search className="h-6 w-6 text-primary-foreground" />,
-      iconBg: "bg-primary",
-    },
     {
       id: "section2",
       title: "Matched Partners & Sessions",
@@ -264,6 +274,11 @@ export default function Dashboard() {
               </CardContent>
             </Card>
           </div>
+        </div>
+
+        {/* User Profile Card */}
+        <div className="mb-8">
+          <UserProfileCard user={mockUser} onSave={handleSaveProfile} />
         </div>
 
         {/* Collapsible Sections */}
