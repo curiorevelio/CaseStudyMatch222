@@ -49,7 +49,8 @@ export default function CreateProfile() {
   const profileMutation = useMutation({
     mutationFn: async (data: ProfileInput) => {
       // First get current user to get their ID
-      const currentUser = await apiRequest("GET", "/api/auth/me");
+      const currentUserResponse = await apiRequest("GET", "/api/auth/me");
+      const currentUser = await currentUserResponse.json();
       
       // Update user with profile data
       return apiRequest("PUT", `/api/users/${currentUser.id}`, {

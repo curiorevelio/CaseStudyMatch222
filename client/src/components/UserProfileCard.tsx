@@ -10,10 +10,10 @@ import { cn } from "@/lib/utils";
 interface UserProfileData {
   id: string;
   fullName: string;
-  roles: string;
-  coreIndustry: string;
-  yearsOfExperience: number;
-  currentGpaAtIsb: string;
+  roles: string | null;
+  coreIndustry: string | null;
+  yearsOfExperience: number | null;
+  currentGpaAtIsb: string | null;
   feedbackScore: string | null;
 }
 

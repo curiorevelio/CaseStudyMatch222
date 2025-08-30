@@ -5,6 +5,12 @@ import { setupVite, serveStatic, log } from "./vite";
 import { db } from "./db";
 import { sessions } from "@shared/schema";
 import { eq, lt, sql } from "drizzle-orm";
+// Session type augmentation for express-session
+declare module "express-session" {
+  interface SessionData {
+    userId?: string;
+  }
+}
 
 const app = express();
 app.use(express.json());
