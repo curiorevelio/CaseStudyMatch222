@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import UserProfileCard from "@/components/UserProfileCard";
+import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
 
 interface CollapsibleSectionProps {
   id: string;
@@ -104,6 +106,8 @@ function CollapsibleSection({
 }
 
 export default function Dashboard() {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
   const [expandedSections, setExpandedSections] = useState<
     Record<string, boolean>
   >({
@@ -122,28 +126,59 @@ export default function Dashboard() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
 
-  // Fetch user data on component mount
+  // Fetch current authenticated user data
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        // First fetch all users to get available user IDs
-        const usersResponse = await fetch("/api/users");
-        if (usersResponse.ok) {
-          const allUsers = await usersResponse.json();
-          if (allUsers.length > 0) {
-            // Get the first user for now
-            setCurrentUser(allUsers[0]);
-          }
+        // Fetch current authenticated user
+        const userResponse = await fetch("/api/auth/me");
+        if (userResponse.ok) {
+          const userData = await userResponse.json();
+          setCurrentUser(userData);
+        } else if (userResponse.status === 401) {
+          // Not authenticated, redirect to auth page
+          setLocation("/auth");
+          return;
         }
       } catch (error) {
         console.error("Failed to fetch user data:", error);
+        toast({
+          title: "Error",
+          description: "Failed to load user data",
+          variant: "destructive",
+        });
       } finally {
         setIsLoadingUser(false);
       }
     };
 
     fetchUserData();
-  }, []);
+  }, [setLocation, toast]);
+
+  const handleLogout = async () => {
+    try {
+      const response = await fetch("/api/auth/logout", {
+        method: "POST",
+      });
+
+      if (response.ok) {
+        toast({
+          title: "Logged out",
+          description: "You have been logged out successfully",
+        });
+        setLocation("/auth");
+      } else {
+        throw new Error("Logout failed");
+      }
+    } catch (error) {
+      console.error("Logout error:", error);
+      toast({
+        title: "Error",
+        description: "Failed to log out",
+        variant: "destructive",
+      });
+    }
+  };
 
   const handleSaveProfile = async (
     updatedUser: Partial<typeof currentUser>,
@@ -217,12 +252,21 @@ export default function Dashboard() {
               <div className="text-primary-foreground/90 text-sm">
                 <span className="font-medium">Welcome back,</span>
                 <span className="font-bold ml-1" data-testid="text-username">
-                  Student
+                  {currentUser?.fullName || 'Student'}
                 </span>
               </div>
               <div className="w-8 h-8 bg-primary-foreground rounded-full flex items-center justify-center">
                 <User className="h-4 w-4 text-primary" />
               </div>
+              <Button
+                variant="outline"
+                size="sm"
+                className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 border-primary-foreground"
+                onClick={handleLogout}
+                data-testid="button-logout"
+              >
+                Logout
+              </Button>
             </div>
           </div>
         </div>
