@@ -2,11 +2,13 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { setupVite, serveStatic } from "./vite";
 import { db } from "./db";
-import { users, insertUserSchema } from "@shared/schema";
+import { users, insertUserSchema, signupSchema, loginSchema } from "@shared/schema";
 import { eq } from "drizzle-orm";
+import bcrypt from "bcryptjs";
 
 export function registerRoutes(app: Express): Server {
-  setupVite(app);
+  const httpServer = createServer(app);
+  setupVite(app, httpServer);
 
   // User routes
   app.get("/api/users", async (req, res) => {
@@ -65,12 +67,129 @@ export function registerRoutes(app: Express): Server {
     }
   });
 
+  // Authentication routes
+  app.post("/api/auth/signup", async (req, res) => {
+    const result = signupSchema.safeParse(req.body);
+
+    if (!result.success) {
+      return res.status(400).json({
+        error: "Invalid signup data",
+        details: result.error.errors
+      });
+    }
+
+    const { fullName, email, password } = result.data;
+
+    try {
+      // Check if user already exists
+      const existingUser = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      
+      if (existingUser.length > 0) {
+        return res.status(409).json({ error: "Email already registered" });
+      }
+
+      // Hash password
+      const hashedPassword = await bcrypt.hash(password, 10);
+
+      // Create user
+      const newUser = await db
+        .insert(users)
+        .values({
+          fullName,
+          email,
+          password: hashedPassword,
+        })
+        .returning();
+
+      // Store user session
+      (req as any).session.userId = newUser[0].id;
+
+      // Don't return password in response
+      const { password: _, ...userResponse } = newUser[0];
+      res.status(201).json(userResponse);
+    } catch (error) {
+      console.error("Error creating user:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/auth/login", async (req, res) => {
+    const result = loginSchema.safeParse(req.body);
+
+    if (!result.success) {
+      return res.status(400).json({
+        error: "Invalid login data",
+        details: result.error.errors
+      });
+    }
+
+    const { email, password } = result.data;
+
+    try {
+      // Find user by email
+      const user = await db.select().from(users).where(eq(users.email, email)).limit(1);
+      
+      if (user.length === 0) {
+        return res.status(401).json({ error: "Invalid email or password" });
+      }
+
+      // Verify password
+      const isValidPassword = await bcrypt.compare(password, user[0].password);
+      
+      if (!isValidPassword) {
+        return res.status(401).json({ error: "Invalid email or password" });
+      }
+
+      // Store user session
+      (req as any).session.userId = user[0].id;
+
+      // Don't return password in response
+      const { password: _, ...userResponse } = user[0];
+      res.json(userResponse);
+    } catch (error) {
+      console.error("Error during login:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    (req as any).session.destroy((err: any) => {
+      if (err) {
+        console.error("Error destroying session:", err);
+        return res.status(500).json({ error: "Could not log out" });
+      }
+      res.clearCookie("connect.sid");
+      res.json({ message: "Logged out successfully" });
+    });
+  });
+
+  app.get("/api/auth/me", async (req, res) => {
+    const userId = (req as any).session?.userId;
+    
+    if (!userId) {
+      return res.status(401).json({ error: "Not authenticated" });
+    }
+
+    try {
+      const user = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+      
+      if (user.length === 0) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // Don't return password in response
+      const { password: _, ...userResponse } = user[0];
+      res.json(userResponse);
+    } catch (error) {
+      console.error("Error fetching current user:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+
   // Example API route - you can remove this
   app.get("/api/hello", (req, res) => {
     res.json({ message: "Hello from the API!" });
   });
-
-  const httpServer = createServer(app);
 
   return httpServer;
 }

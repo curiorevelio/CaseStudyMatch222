@@ -7,6 +7,7 @@ import { randomUUID } from "crypto";
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: string, userData: Partial<User>): Promise<User | undefined>;
   getAllUsers(): Promise<User[]>;
@@ -25,6 +26,8 @@ export class MemStorage implements IStorage {
       {
         id: "user-1",
         fullName: "John Doe",
+        email: "john.doe@isb.edu",
+        password: "password123",
         roles: "Software Engineer, Product Manager",
         coreIndustry: "Technology",
         yearsOfExperience: 5,
@@ -36,6 +39,8 @@ export class MemStorage implements IStorage {
       {
         id: "user-2",
         fullName: "Sarah Chen",
+        email: "sarah.chen@isb.edu",
+        password: "password123",
         roles: "Management Consultant, Strategy Analyst",
         coreIndustry: "Consulting",
         yearsOfExperience: 7,
@@ -47,6 +52,8 @@ export class MemStorage implements IStorage {
       {
         id: "user-3",
         fullName: "Michael Rodriguez",
+        email: "michael.rodriguez@isb.edu",
+        password: "password123",
         roles: "Investment Banking Associate, Financial Analyst",
         coreIndustry: "Finance",
         yearsOfExperience: 4,
@@ -72,11 +79,24 @@ export class MemStorage implements IStorage {
     );
   }
 
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(
+      (user) => user.email === email,
+    );
+  }
+
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = randomUUID();
     const user: User = { 
-      ...insertUser, 
       id,
+      fullName: insertUser.fullName,
+      email: insertUser.email,
+      password: insertUser.password,
+      roles: insertUser.roles || null,
+      coreIndustry: insertUser.coreIndustry || null,
+      yearsOfExperience: insertUser.yearsOfExperience || null,
+      currentGpaAtIsb: insertUser.currentGpaAtIsb || null,
+      feedbackScore: null,
       createdAt: new Date(),
       modifiedAt: new Date(),
     };

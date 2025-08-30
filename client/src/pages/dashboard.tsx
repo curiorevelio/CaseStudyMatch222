@@ -145,9 +145,11 @@ export default function Dashboard() {
     fetchUserData();
   }, []);
 
-  const handleSaveProfile = async (updatedUser: Partial<typeof currentUser>) => {
+  const handleSaveProfile = async (
+    updatedUser: Partial<typeof currentUser>,
+  ) => {
     if (!currentUser) return;
-    
+
     try {
       const response = await fetch(`/api/users/${currentUser.id}`, {
         method: "PUT",
@@ -332,7 +334,9 @@ export default function Dashboard() {
                   <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
                     <User className="h-8 w-8 text-muted-foreground" />
                   </div>
-                  <p className="text-muted-foreground">Failed to load profile</p>
+                  <p className="text-muted-foreground">
+                    Failed to load profile
+                  </p>
                 </div>
               </CardContent>
             </Card>
