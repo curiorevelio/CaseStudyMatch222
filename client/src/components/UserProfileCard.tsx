@@ -25,10 +25,10 @@ interface UserProfileCardProps {
 export default function UserProfileCard({ user, onSave }: UserProfileCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedData, setEditedData] = useState({
-    roles: user.roles,
-    coreIndustry: user.coreIndustry,
-    yearsOfExperience: user.yearsOfExperience.toString(),
-    currentGpaAtIsb: user.currentGpaAtIsb,
+    roles: user.roles || "",
+    coreIndustry: user.coreIndustry || "",
+    yearsOfExperience: user.yearsOfExperience?.toString() || "0",
+    currentGpaAtIsb: user.currentGpaAtIsb || "",
     feedbackScore: user.feedbackScore || "",
   });
   const [isSaving, setIsSaving] = useState(false);
@@ -40,10 +40,10 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
   const handleCancel = () => {
     setIsEditing(false);
     setEditedData({
-      roles: user.roles,
-      coreIndustry: user.coreIndustry,
-      yearsOfExperience: user.yearsOfExperience.toString(),
-      currentGpaAtIsb: user.currentGpaAtIsb,
+      roles: user.roles || "",
+      coreIndustry: user.coreIndustry || "",
+      yearsOfExperience: user.yearsOfExperience?.toString() || "0",
+      currentGpaAtIsb: user.currentGpaAtIsb || "",
       feedbackScore: user.feedbackScore || "",
     });
   };
