@@ -143,9 +143,12 @@ export function registerRoutes(app: Express): Server {
       // Store user session
       (req as any).session.userId = user[0].id;
 
+      // Check if user needs to complete profile
+      const needsProfileCompletion = !user[0].roles || !user[0].coreIndustry || !user[0].yearsOfExperience || !user[0].currentGpaAtIsb;
+
       // Don't return password in response
       const { password: _, ...userResponse } = user[0];
-      res.json(userResponse);
+      res.json({ ...userResponse, needsProfileCompletion });
     } catch (error) {
       console.error("Error during login:", error);
       res.status(500).json({ error: "Internal server error" });

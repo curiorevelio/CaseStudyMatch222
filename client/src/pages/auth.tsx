@@ -65,13 +65,19 @@ export default function Auth() {
 
   const loginMutation = useMutation({
     mutationFn: (data: LoginInput) => apiRequest("POST", "/api/auth/login", data),
-    onSuccess: () => {
+    onSuccess: (userData: any) => {
       toast({
         title: "Welcome back!",
         description: "You have been logged in successfully.",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
-      setLocation("/dashboard");
+      
+      // Redirect to profile creation if profile is incomplete
+      if (userData.needsProfileCompletion) {
+        setLocation("/create_profile");
+      } else {
+        setLocation("/dashboard");
+      }
     },
     onError: (error: any) => {
       toast({

@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -161,7 +160,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
               />
             ) : (
               <div className="px-3 py-2 bg-background rounded-md border text-foreground">
-                {user.roles}
+                {user.roles || "Not specified"}
               </div>
             )}
           </div>
@@ -182,7 +181,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
               />
             ) : (
               <div className="px-3 py-2 bg-background rounded-md border text-foreground">
-                {user.coreIndustry}
+                {user.coreIndustry || "Not specified"}
               </div>
             )}
           </div>
@@ -206,7 +205,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
               />
             ) : (
               <div className="px-3 py-2 bg-background rounded-md border text-foreground">
-                {user.yearsOfExperience} years
+                {user.yearsOfExperience?.toString() || "Not specified"}
               </div>
             )}
           </div>
@@ -238,7 +237,7 @@ export default function UserProfileCard({ user, onSave }: UserProfileCardProps) 
               />
             ) : (
               <div className="px-3 py-2 bg-background rounded-md border text-foreground">
-                {user.currentGpaAtIsb}
+                {user.currentGpaAtIsb || "Not specified"}
               </div>
             )}
           </div>
