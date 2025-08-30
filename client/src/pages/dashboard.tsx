@@ -206,7 +206,7 @@ export default function Dashboard() {
                   MBB Prep Hub
                 </h1>
                 <p
-                  className="text-primary-foreground/80 text-sm font-medium"
+                  className="text-white text-sm font-medium"
                   data-testid="text-app-subtitle"
                 >
                   ISB Case Study Partnership Platform
