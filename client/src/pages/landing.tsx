@@ -113,16 +113,14 @@ export default function Landing() {
             Stop struggling alone. Connect with the perfect case-study prep partners who match your skill level and accelerate your McKinsey, BCG, and Bain preparation.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-            <Link href="/auth">
-              <Button 
-                size="lg" 
-                className="text-lg px-8 py-6 bg-primary hover:bg-primary/90"
-                data-testid="button-get-started"
-              >
-                Find Your Perfect Prep Partner
-                <ChevronRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
+            <Button 
+              size="lg" 
+              className="text-lg px-8 py-6 bg-primary hover:bg-primary/90"
+              data-testid="button-get-started"
+            >
+              Find Your Perfect Prep Partner
+              <ChevronRight className="ml-2 h-5 w-5" />
+            </Button>
             <p className="text-sm text-muted-foreground">
               Join 500+ ISB students already practicing
             </p>
@@ -241,7 +239,7 @@ export default function Landing() {
           >
             Join hundreds of ISB students who've already found their perfect case-study partners and landed offers at top consulting firms.
           </p>
-          <Link href="/auth">
+          <Link href="/dashboard">
             <Button 
               size="lg" 
               variant="outline"

@@ -16,8 +16,6 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import UserProfileCard from "@/components/UserProfileCard";
-import { useLocation } from "wouter";
-import { useToast } from "@/hooks/use-toast";
 
 interface CollapsibleSectionProps {
   id: string;
@@ -66,9 +64,11 @@ function CollapsibleSection({
             </div>
           </div>
           <div className="flex items-center space-x-2">
-            <Badge variant="secondary" className="hidden sm:inline-flex">
-              Coming Soon
-            </Badge>
+            {id !== "userProfile" && (
+              <Badge variant="secondary" className="hidden sm:inline-flex">
+                Coming Soon
+              </Badge>
+            )}
             <ChevronDown
               className={cn(
                 "h-5 w-5 text-muted-foreground transition-transform duration-300",
@@ -83,108 +83,57 @@ function CollapsibleSection({
         id={`${id}-content`}
         className={cn(
           "overflow-hidden transition-all duration-300 ease-out",
-          isExpanded ? "max-h-96" : "max-h-0",
+          isExpanded ? "max-h-[800px]" : "max-h-0",
         )}
       >
         <div className="px-6 pb-6 border-t border-border pt-6">
-          <div className="text-center py-12">
-            <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-              <Settings className="h-8 w-8 text-muted-foreground" />
+          {id === "userProfile" ? (
+            <UserProfileSection />
+          ) : (
+            <div className="text-center py-12">
+              <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                <Settings className="h-8 w-8 text-muted-foreground" />
+              </div>
+              <h4 className="text-lg font-medium text-foreground mb-2">
+                Section Content Coming Soon
+              </h4>
+              <p className="text-muted-foreground">
+                This section will contain functionality to help you{" "}
+                {title.toLowerCase()}.
+              </p>
             </div>
-            <h4 className="text-lg font-medium text-foreground mb-2">
-              Section Content Coming Soon
-            </h4>
-            <p className="text-muted-foreground">
-              This section will contain functionality to help you{" "}
-              {title.toLowerCase()}.
-            </p>
-          </div>
+          )}
         </div>
       </div>
     </Card>
   );
 }
 
-export default function Dashboard() {
-  const [, setLocation] = useLocation();
-  const { toast } = useToast();
-  const [expandedSections, setExpandedSections] = useState<
-    Record<string, boolean>
-  >({
-    section2: false,
-    section3: false,
-  });
-
-  const toggleSection = (sectionId: string) => {
-    setExpandedSections((prev) => ({
-      ...prev,
-      [sectionId]: !prev[sectionId],
-    }));
-  };
-
-  // User data state
+function UserProfileSection() {
   const [currentUser, setCurrentUser] = useState(null);
   const [isLoadingUser, setIsLoadingUser] = useState(true);
 
-  // Fetch current authenticated user data
   useEffect(() => {
     const fetchUserData = async () => {
       try {
-        // Fetch current authenticated user
-        const userResponse = await fetch("/api/auth/me");
-        if (userResponse.ok) {
-          const userData = await userResponse.json();
+        const response = await fetch("/api/users/user-1");
+        if (response.ok) {
+          const userData = await response.json();
           setCurrentUser(userData);
-        } else if (userResponse.status === 401) {
-          // Not authenticated, redirect to auth page
-          setLocation("/auth");
-          return;
         }
       } catch (error) {
         console.error("Failed to fetch user data:", error);
-        toast({
-          title: "Error",
-          description: "Failed to load user data",
-          variant: "destructive",
-        });
       } finally {
         setIsLoadingUser(false);
       }
     };
 
     fetchUserData();
-  }, [setLocation, toast]);
+  }, []);
 
-  const handleLogout = async () => {
-    try {
-      const response = await fetch("/api/auth/logout", {
-        method: "POST",
-      });
-
-      if (response.ok) {
-        toast({
-          title: "Logged out",
-          description: "You have been logged out successfully",
-        });
-        setLocation("/auth");
-      } else {
-        throw new Error("Logout failed");
-      }
-    } catch (error) {
-      console.error("Logout error:", error);
-      toast({
-        title: "Error",
-        description: "Failed to log out",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handleSaveProfile = async (
-    updatedUser: Partial<typeof currentUser>,
-  ) => {
+  const handleSaveProfile = async (updatedUser: Partial<typeof currentUser>) => {
     if (!currentUser) return;
-
+    
     try {
       const response = await fetch(`/api/users/${currentUser.id}`, {
         method: "PUT",
@@ -206,7 +155,57 @@ export default function Dashboard() {
     }
   };
 
+  if (isLoadingUser) {
+    return (
+      <div className="text-center py-12">
+        <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+          <User className="h-8 w-8 text-muted-foreground" />
+        </div>
+        <p className="text-muted-foreground">Loading profile...</p>
+      </div>
+    );
+  }
+
+  if (!currentUser) {
+    return (
+      <div className="text-center py-12">
+        <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+          <User className="h-8 w-8 text-muted-foreground" />
+        </div>
+        <p className="text-muted-foreground">Failed to load profile</p>
+      </div>
+    );
+  }
+
+  return <UserProfileCard user={currentUser} onSave={handleSaveProfile} />;
+}
+
+export default function Dashboard() {
+  const [expandedSections, setExpandedSections] = useState<
+    Record<string, boolean>
+  >({
+    userProfile: false,
+    section2: false,
+    section3: false,
+  });
+
+  const toggleSection = (sectionId: string) => {
+    setExpandedSections((prev) => ({
+      ...prev,
+      [sectionId]: !prev[sectionId],
+    }));
+  };
+
+  
+
   const sections = [
+    {
+      id: "userProfile",
+      title: "User Profile",
+      description: "Manage your profile information",
+      icon: <User className="h-6 w-6 text-primary-foreground" />,
+      iconBg: "bg-primary",
+    },
     {
       id: "section2",
       title: "Matched Partners & Sessions",
@@ -241,7 +240,7 @@ export default function Dashboard() {
                   MBB Prep Hub
                 </h1>
                 <p
-                  className="text-white text-sm font-medium"
+                  className="text-primary-foreground/80 text-sm font-medium"
                   data-testid="text-app-subtitle"
                 >
                   ISB Case Study Partnership Platform
@@ -252,21 +251,12 @@ export default function Dashboard() {
               <div className="text-primary-foreground/90 text-sm">
                 <span className="font-medium">Welcome back,</span>
                 <span className="font-bold ml-1" data-testid="text-username">
-                  {currentUser?.fullName || 'Student'}
+                  Student
                 </span>
               </div>
               <div className="w-8 h-8 bg-primary-foreground rounded-full flex items-center justify-center">
                 <User className="h-4 w-4 text-primary" />
               </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="bg-primary-foreground text-primary hover:bg-primary-foreground/90 border-primary-foreground"
-                onClick={handleLogout}
-                data-testid="button-logout"
-              >
-                Logout
-              </Button>
             </div>
           </div>
         </div>
@@ -354,37 +344,6 @@ export default function Dashboard() {
               </CardContent>
             </Card>
           </div>
-        </div>
-
-        {/* User Profile Card */}
-        <div className="mb-8">
-          {isLoadingUser ? (
-            <Card className="hover-lift">
-              <CardContent className="p-6">
-                <div className="text-center py-12">
-                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
-                    <User className="h-8 w-8 text-muted-foreground" />
-                  </div>
-                  <p className="text-muted-foreground">Loading profile...</p>
-                </div>
-              </CardContent>
-            </Card>
-          ) : currentUser ? (
-            <UserProfileCard user={currentUser} onSave={handleSaveProfile} />
-          ) : (
-            <Card className="hover-lift">
-              <CardContent className="p-6">
-                <div className="text-center py-12">
-                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
-                    <User className="h-8 w-8 text-muted-foreground" />
-                  </div>
-                  <p className="text-muted-foreground">
-                    Failed to load profile
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          )}
         </div>
 
         {/* Collapsible Sections */}
